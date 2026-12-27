@@ -517,9 +517,14 @@ select {
   #btn-touch-interact {
     right: 20px; left: auto; inset-inline-end: auto;
     bottom: calc(30px + env(safe-area-inset-bottom, 0px));
-    width: 80px; height: 80px; font-size: 1.8rem;
-    display: grid; place-items: center;
+    width: 80px; height: 80px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     box-shadow: 0 10px 26px rgba(8,60,70,.35);
+  }
+  #touch-interact-icon { font-size: 1.65rem; line-height: 1; }
+  #touch-interact-label {
+    font-size: 0.62rem; font-weight: 800; line-height: 1.1; color: #fff;
+    max-width: 74px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #held-badge {
     position: absolute; top: -6px; right: -6px;
@@ -580,4 +585,9 @@ select {
   }
   .modal.rx #rx-form, .modal.rx #rx-result { overflow-y: auto; flex: 1; min-height: 0; }
   #rx-sign { position: sticky; bottom: 0; box-shadow: 0 -8px 20px rgba(0,0,0,.18); }
+}
+
+/* على أجهزة اللمس: لا شريط توجيه عائم ولا حرف E — زر التفاعل نفسه هو التوجيه */
+@media (pointer: coarse) {
+  #prompt { display: none !important; }
 }

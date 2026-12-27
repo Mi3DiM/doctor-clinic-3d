@@ -83,6 +83,7 @@ scene.add(warm);
 
 const world: ClinicWorld = buildClinic(scene);
 const audio = new GameAudio();
+const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
 // ── الطبيبة ──
 const doctor = makeHuman({ skin: 0xf2c79b, hair: 0x2b2118, hijab: 0x0e7c86, top: 0x219ebc, bottom: 0x126782, coat: true, female: true });
@@ -293,7 +294,7 @@ const els = {
   currentWrap: $('current-wrap'), currentTitle: $('current-title'), diagChips: $('diag-chips'),
   queueRail: $('queue-rail'), patientBar: $('patient-bar'), pbName: $('pb-name'), pbChips: $('pb-chips'),
   btnCall: $('btn-call'), btnLangCycle: $('btn-lang-cycle'),
-  touchInteract: $('btn-touch-interact'), touchInteractIcon: $('touch-interact-icon'),
+  touchInteract: $('btn-touch-interact'), touchInteractIcon: $('touch-interact-icon'), touchInteractLabel: $('touch-interact-label'),
   heldBadge: $('held-badge'), btnTouchPutback: $('btn-touch-putback'),
   heldText: $('held-text'), heldIcon: $('held-icon'), btnPutback: $('btn-putback'),
   prompt: $('prompt'), promptText: $('prompt-text'),
@@ -326,7 +327,7 @@ function refreshStatic() {
   els.title.textContent = t('title');
   els.subtitle.textContent = t('subtitle');
   els.langSelect.value = lang;
-  els.helpText.textContent = t('help_body');
+  els.helpText.textContent = IS_TOUCH ? t('help_body_touch') : t('help_body');
   els.welcomeTitle.textContent = t('welcome_title');
   els.welcomeBody.textContent = t('welcome_body');
   els.controlsHint.textContent = t('controls_hint');
@@ -350,7 +351,13 @@ function refreshObjective() {
   else if (neededRemaining(activePatient) > 0) key = 'objective_examine';
   else if (activePatient.talked && activePatient.examined.size > 0) key = 'objective_prescription';
   else key = 'objective_free';
-  els.objective.textContent = t(key);
+  // على اللمس لا نذكر حرف E (لا لوحة مفاتيح) — نستبدله بعبارة زر التفاعل
+  let objText = t(key);
+  if (IS_TOUCH) {
+    const w = t('tap_button');
+    objText = objText.replace(/\(E\)/g, `(${w})`).replace(/(\s)E(\s)/g, `$1${w}$2`);
+  }
+  els.objective.textContent = objText;
 }
 
 function refreshQueue() {
@@ -771,7 +778,7 @@ const joyEnd = () => { joy.active = false; joy.x = 0; joy.y = 0; knobEl.style.tr
 joyEl.addEventListener('pointerup', joyEnd);
 joyEl.addEventListener('pointercancel', joyEnd);
 $('btn-touch-interact').addEventListener('pointerdown', (e) => { e.preventDefault(); doInteract(); });
-if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
+if (IS_TOUCH) {
   $('touch-controls').hidden = false;
 }
 
@@ -985,17 +992,19 @@ function animate() {
   els.patientBar.hidden = !(activePatient && activePatient.state === 'exam' && !cardsOpen && !modalOpen());
   els.objectiveWrap.style.visibility = cardsOpen ? 'hidden' : 'visible';
   let touchIcon = '👆';
+  let touchLabel = '';
   if (near) {
     switch (near.act.kind) {
-      case 'patient-talk': touchIcon = '💬'; break;
-      case 'patient-examine': touchIcon = DEVICE_ICON[near.act.device]; break;
-      case 'pickup': touchIcon = DEVICE_ICON[near.act.device]; break;
-      case 'putback': touchIcon = '📥'; break;
-      case 'desk-rx': touchIcon = '💊'; break;
-      case 'desk-call': touchIcon = '🔔'; break;
+      case 'patient-talk': touchIcon = '💬'; touchLabel = t('act_talk'); break;
+      case 'patient-examine': touchIcon = DEVICE_ICON[near.act.device]; touchLabel = t('act_examine'); break;
+      case 'pickup': touchIcon = DEVICE_ICON[near.act.device]; touchLabel = t('act_pickup'); break;
+      case 'putback': touchIcon = '📥'; touchLabel = t('act_putback'); break;
+      case 'desk-rx': touchIcon = '💊'; touchLabel = t('act_rx'); break;
+      case 'desk-call': touchIcon = '🔔'; touchLabel = t('act_call'); break;
     }
   }
   if (els.touchInteractIcon.textContent !== touchIcon) els.touchInteractIcon.textContent = touchIcon;
+  if (els.touchInteractLabel.textContent !== touchLabel) els.touchInteractLabel.textContent = touchLabel;
 
   // حلقات توجيه الأجهزة
   refreshRings();
