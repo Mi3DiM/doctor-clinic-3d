@@ -32,6 +32,7 @@
           <option value="en">English</option>
           <option value="fr">Français</option>
         </select>
+        <button id="btn-lang-cycle" class="btn icon" aria-label="Language / اللغة">دز</button>
         <button id="btn-call" class="btn primary">🔔 <span data-i18n="btn_call_next">استدعِ التالي</span></button>
         <button id="btn-help" class="btn">❓ <span data-i18n="btn_help">مساعدة</span></button>
         <button id="btn-sound" class="btn icon" aria-label="Sound">🔊</button>
@@ -62,6 +63,15 @@
         <div id="diag-chips" class="chips"></div>
       </div>
     </aside>
+
+    <!-- سكة الانتظار الجانبية (وضع الهاتف) -->
+    <div id="queue-rail" aria-label="Queue"></div>
+
+    <!-- شريط المريض الحالي المدمج (وضع الهاتف) -->
+    <div id="patient-bar" class="panel" hidden>
+      <span id="pb-name"></span>
+      <span id="pb-chips"></span>
+    </div>
 
     <!-- الجهاز الممسوك -->
     <div class="held panel">
@@ -103,7 +113,8 @@
     <!-- تحكم اللمس -->
     <div id="touch-controls" hidden>
       <div id="joystick"><div id="joystick-knob"></div></div>
-      <button id="btn-touch-interact">E</button>
+      <button id="btn-touch-putback" hidden aria-label="Put back">📥</button>
+      <button id="btn-touch-interact"><span id="touch-interact-icon">👆</span><span id="held-badge" hidden></span></button>
     </div>
 
     <!-- نافذة الترحيب -->

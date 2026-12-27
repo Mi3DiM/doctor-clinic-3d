@@ -288,8 +288,13 @@ const $ = (id: string) => document.getElementById(id)!;
 const els = {
   title: $('ui-title'), subtitle: $('ui-subtitle'), langSelect: $('lang-select') as HTMLSelectElement,
   statDay: $('stat-day'), statMoney: $('stat-money'), statScore: $('stat-score'), statServed: $('stat-served'),
-  objective: $('objective-text'), queueList: $('queue-list'), queueEmpty: $('queue-empty'),
+  objective: $('objective-text'), objectiveWrap: document.querySelector('.objective') as HTMLElement,
+  queueList: $('queue-list'), queueEmpty: $('queue-empty'),
   currentWrap: $('current-wrap'), currentTitle: $('current-title'), diagChips: $('diag-chips'),
+  queueRail: $('queue-rail'), patientBar: $('patient-bar'), pbName: $('pb-name'), pbChips: $('pb-chips'),
+  btnCall: $('btn-call'), btnLangCycle: $('btn-lang-cycle'),
+  touchInteract: $('btn-touch-interact'), touchInteractIcon: $('touch-interact-icon'),
+  heldBadge: $('held-badge'), btnTouchPutback: $('btn-touch-putback'),
   heldText: $('held-text'), heldIcon: $('held-icon'), btnPutback: $('btn-putback'),
   prompt: $('prompt'), promptText: $('prompt-text'),
   examProgress: $('exam-progress'), examBar: $('exam-bar'), examLabel: $('exam-label'),
@@ -337,6 +342,7 @@ function neededRemaining(p: Patient) {
 }
 
 function refreshObjective() {
+  els.btnCall.classList.toggle('glow', started && !activePatient);
   let key: DictKey;
   if (examining) key = 'examining';
   else if (!activePatient) key = 'objective_call';
@@ -378,15 +384,46 @@ function refreshQueue() {
   } else {
     els.currentWrap.hidden = true;
   }
+
+  // ── وضع الهاتف: سكة جانبية مرقمة + شريط مريض مدمج بأيقونات ──
+  els.queueRail.innerHTML = '';
+  for (const p of visible) {
+    const dot = document.createElement('div');
+    dot.className = 'queue-dot' + (p === activePatient ? ' active' : p.state === 'leaving' ? ' leaving' : '');
+    dot.textContent = String(p.num);
+    dot.title = `#${p.num} ${p.name}`;
+    els.queueRail.appendChild(dot);
+  }
+  if (activePatient) {
+    els.pbName.textContent = `#${activePatient.num} ${activePatient.name}`;
+    els.pbChips.innerHTML = '';
+    const talk = document.createElement('span');
+    talk.className = 'pb-chip talk ' + (activePatient.talked ? 'done' : 'todo');
+    talk.textContent = activePatient.talked ? '💬✓' : '💬';
+    els.pbChips.appendChild(talk);
+    for (const d of activePatient.caseDef.neededDevices) {
+      const chip = document.createElement('span');
+      const done = activePatient.examined.has(d);
+      chip.className = 'pb-chip ' + (done ? 'done' : 'todo');
+      chip.textContent = done ? '✓' : DEVICE_ICON[d];
+      chip.title = t(('device_' + d) as DictKey);
+      els.pbChips.appendChild(chip);
+    }
+  }
 }
 
 function refreshHeld() {
+  els.btnTouchPutback.hidden = !held;
   if (held) {
+    els.heldBadge.hidden = false;
+    els.heldBadge.textContent = DEVICE_ICON[held];
+    els.heldBadge.style.background = '#' + DEVICE_COLORS[held].toString(16).padStart(6, '0');
     els.heldIcon.textContent = DEVICE_ICON[held];
     els.heldIcon.style.color = '#' + DEVICE_COLORS[held].toString(16).padStart(6, '0');
     els.heldText.textContent = `${t('holding')}: ${t(('device_' + held) as DictKey)}`;
     els.btnPutback.hidden = false;
   } else {
+    els.heldBadge.hidden = true;
     els.heldIcon.textContent = '✋';
     els.heldIcon.style.color = '';
     els.heldText.textContent = t('held_nothing');
@@ -532,6 +569,7 @@ function startExamining(p: Patient, device: DeviceId) {
   audio.click();
 }
 
+let findingTimer: number | undefined;
 function finishExamining() {
   if (!examining) return;
   const { device, patient } = examining;
@@ -544,6 +582,8 @@ function finishExamining() {
   els.findingTitle.textContent = `${DEVICE_ICON[device]} ${t(('device_' + device) as DictKey)}`;
   els.findingText.textContent = specific ? specific[lang] : t(('normal_' + device) as DictKey);
   els.findingCard.hidden = false;
+  window.clearTimeout(findingTimer);
+  findingTimer = window.setTimeout(() => { els.findingCard.hidden = true; }, 6000);
   els.dialogue.hidden = true;
   audio.success();
   refreshAll();
@@ -736,9 +776,12 @@ if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
 }
 
 // ── أزرار الواجهة ──
-els.langSelect.addEventListener('change', () => {
-  lang = els.langSelect.value as Lang;
+const LANG_CYCLE_LABEL: Record<Lang, string> = { dz: 'دز', ar: 'ع', en: 'EN', fr: 'FR' };
+function applyLang(newLang: Lang) {
+  lang = newLang;
   localStorage.setItem('clinic-lang', lang);
+  els.btnLangCycle.textContent = LANG_CYCLE_LABEL[lang];
+  els.btnLangCycle.title = `${t('title')} · ${LANGS.map((l) => l.toUpperCase()).join('/')}`;
   if (!els.rxModal.hidden) els.rxModal.hidden = true;
   refreshStatic();
   refreshAll();
@@ -746,7 +789,14 @@ els.langSelect.addEventListener('change', () => {
     els.dlgSpeaker.textContent = `${t('speaker_patient')} — ${dialoguePatient.name} #${dialoguePatient.num}`;
     els.dlgText.textContent = dialoguePatient.caseDef.complaint[lang];
   }
+}
+els.langSelect.addEventListener('change', () => applyLang(els.langSelect.value as Lang));
+els.btnLangCycle.addEventListener('click', () => {
+  audio.click();
+  const idx = LANGS.indexOf(lang);
+  applyLang(LANGS[(idx + 1) % LANGS.length]);
 });
+els.btnTouchPutback.addEventListener('pointerdown', (e) => { e.preventDefault(); putBackDevice(); });
 $('btn-call').addEventListener('click', () => { audio.click(); if (started && !modalOpen()) callNextPatient(); });
 $('btn-help').addEventListener('click', () => { audio.click(); els.help.hidden = false; });
 $('help-close').addEventListener('click', () => { els.help.hidden = true; });
@@ -757,7 +807,7 @@ $('btn-sound').addEventListener('click', () => {
 });
 els.btnPutback.addEventListener('click', () => putBackDevice());
 $('dlg-close').addEventListener('click', closeDialogue);
-$('finding-close').addEventListener('click', () => { els.findingCard.hidden = true; });
+$('finding-close').addEventListener('click', () => { window.clearTimeout(findingTimer); els.findingCard.hidden = true; });
 $('rx-close').addEventListener('click', () => { els.rxModal.hidden = true; });
 $('rx-sign').addEventListener('click', signPrescription);
 $('rx-finish').addEventListener('click', finishPrescription);
@@ -923,7 +973,7 @@ function animate() {
     camera.lookAt(camTarget);
   }
 
-  // موجه التفاعل (يختفي أثناء الحوار أو بطاقة نتيجة الفحص)
+  // موجه التفاعل (يختفي أثناء الحوار أو بطاقة نتيجة الفحص) + أيقونة زر اللمس السياقية
   const cardsOpen = !els.dialogue.hidden || !els.findingCard.hidden;
   const near = !examining && started && !modalOpen() && !cardsOpen ? nearestInteract() : null;
   if (near) {
@@ -932,6 +982,20 @@ function animate() {
   } else {
     els.prompt.hidden = true;
   }
+  els.patientBar.hidden = !(activePatient && activePatient.state === 'exam' && !cardsOpen && !modalOpen());
+  els.objectiveWrap.style.visibility = cardsOpen ? 'hidden' : 'visible';
+  let touchIcon = '👆';
+  if (near) {
+    switch (near.act.kind) {
+      case 'patient-talk': touchIcon = '💬'; break;
+      case 'patient-examine': touchIcon = DEVICE_ICON[near.act.device]; break;
+      case 'pickup': touchIcon = DEVICE_ICON[near.act.device]; break;
+      case 'putback': touchIcon = '📥'; break;
+      case 'desk-rx': touchIcon = '💊'; break;
+      case 'desk-call': touchIcon = '🔔'; break;
+    }
+  }
+  if (els.touchInteractIcon.textContent !== touchIcon) els.touchInteractIcon.textContent = touchIcon;
 
   // حلقات توجيه الأجهزة
   refreshRings();
@@ -956,6 +1020,7 @@ renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 if ('serviceWorker' in navigator && !((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())) {
   navigator.serviceWorker.register('sw.js').catch(() => undefined);
 }
+els.btnLangCycle.textContent = LANG_CYCLE_LABEL[lang];
 refreshStatic();
 refreshAll();
 spawnPatient();
