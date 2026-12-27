@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportHeight="108"
+    android:viewportWidth="108">
+    <!-- هلال أحمر -->
+    <path
+        android:fillColor="#E63946"
+        android:fillType="evenOdd"
+        android:pathData="M50,14 a38,38 0 1,0 0,76 a38,38 0 1,0 0,-76 Z M61,24 a30,30 0 1,0 0,60 a30,30 0 1,0 0,-60 Z" />
+</vector>

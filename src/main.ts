@@ -466,6 +466,9 @@ function nearestInteract(): { act: Interact; label: string } | null {
 
 function doInteract() {
   if (!started || modalOpen() || examining) return;
+  // زر اللمس يغلق الحوار/نتيجة الفحص أولاً (مثل E على لوحة المفاتيح)
+  if (!els.findingCard.hidden) { els.findingCard.hidden = true; return; }
+  if (!els.dialogue.hidden) { closeDialogue(); return; }
   const near = nearestInteract();
   if (!near) return;
   const act = near.act;
@@ -920,8 +923,9 @@ function animate() {
     camera.lookAt(camTarget);
   }
 
-  // موجه التفاعل
-  const near = !examining && started && !modalOpen() ? nearestInteract() : null;
+  // موجه التفاعل (يختفي أثناء الحوار أو بطاقة نتيجة الفحص)
+  const cardsOpen = !els.dialogue.hidden || !els.findingCard.hidden;
+  const near = !examining && started && !modalOpen() && !cardsOpen ? nearestInteract() : null;
   if (near) {
     els.prompt.hidden = false;
     els.promptText.textContent = near.label;
@@ -936,13 +940,22 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-addEventListener('resize', () => {
+function fitCamera() {
   camera.aspect = innerWidth / innerHeight;
+  // إطار أوسع في الوضع العمودي للهاتف
+  camera.fov = camera.aspect < 0.9 ? 72 : camera.aspect < 1.3 ? 62 : 52;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-});
+}
+addEventListener('resize', fitCamera);
+fitCamera();
+renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ── الإقلاع ──
+// تسجيل Service Worker لدعم PWA (في المتصفح فقط، لا داخل تطبيق Capacitor)
+if ('serviceWorker' in navigator && !((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())) {
+  navigator.serviceWorker.register('sw.js').catch(() => undefined);
+}
 refreshStatic();
 refreshAll();
 spawnPatient();

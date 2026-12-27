@@ -234,8 +234,11 @@ export function buildClinic(scene: THREE.Scene): ClinicWorld {
   // ملصق الصليب الأحمر في الانتظار
   const posterTex = canvasTexture(256, 320, (c) => {
     c.fillStyle = '#ffffff'; c.fillRect(0, 0, 256, 320);
+    // الهلال الأحمر
     c.fillStyle = '#e63946';
-    c.fillRect(103, 36, 50, 150); c.fillRect(53, 86, 150, 50);
+    c.beginPath(); c.arc(128, 112, 64, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(152, 94, 54, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#126782';
     for (let i = 0; i < 4; i++) c.fillRect(38, 220 + i * 22, 180 - i * 25, 10);
   });

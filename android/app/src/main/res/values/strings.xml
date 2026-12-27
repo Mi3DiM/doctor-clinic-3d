@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">عيادة الدكتورة 3D</string>
+    <string name="title_activity_main">عيادة الدكتورة 3D</string>
+    <string name="package_name">com.midim.doctorclinic</string>
+    <string name="custom_url_scheme">com.midim.doctorclinic</string>
+</resources>

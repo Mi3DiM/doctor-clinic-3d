@@ -2,10 +2,16 @@
 <html lang="dz" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e63946'/><text x='50' y='72' font-size='62' text-anchor='middle' fill='white' font-weight='bold'>+</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230e7c86'/><text x='50' y='74' font-size='64' text-anchor='middle' fill='%23e63946'>%E2%98%AA</text></svg>" />
     <title>عيادة الدكتورة 3D — Doctor's Clinic</title>
     <meta name="description" content="لعبة عيادة ثلاثية الأبعاد: طبيبة تفحص المرضى بالأجهزة الطبية وتكتب الوصفة. دارجة جزائرية، عربية، إنجليزية، فرنسية." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0e7c86" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
     <div id="scene"></div>
@@ -13,7 +19,7 @@
     <!-- الشريط العلوي -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">✚</div>
+        <div class="brand-icon" aria-hidden="true">☪</div>
         <div>
           <h1 id="ui-title">عيادة الدكتورة</h1>
           <p id="ui-subtitle">لعبة طبيبة ثلاثية الأبعاد</p>
@@ -104,8 +110,8 @@
     <div id="welcome-modal" class="modal-backdrop">
       <div class="modal">
         <div class="modal-icon">🩺</div>
-        <h2 id="welcome-title"></h2>
-        <p id="welcome-body"></p>
+        <h2 id="welcome-title">مرحباً بيك في العيادة يا دكتورة!</h2>
+        <p id="welcome-body">نهار جديد، والمرضى راهم يستناو في غرفة الانتظار. استدعِ أول مريض من المكتب، اسمع شكواه، افحصه بالأجهزة الطبية، واكتب له الوصفة الصحيحة. نصيحة: دوّري الهاتف أفقياً للحصول على عرض أوسع.</p>
         <button id="btn-start" class="btn primary big" data-i18n="btn_start">ابدأ النهار</button>
       </div>
     </div>
@@ -123,7 +129,7 @@
     <div id="rx-modal" class="modal-backdrop" hidden>
       <div class="modal rx">
         <div class="rx-head">
-          <div class="rx-cross">✚</div>
+          <div class="rx-crescent">☪</div>
           <div>
             <h2 data-i18n="prescription_title">وصفة طبية</h2>
             <p id="rx-patient-line" class="muted"></p>
