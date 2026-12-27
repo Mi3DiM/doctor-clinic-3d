@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="dz" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e63946'/><text x='50' y='72' font-size='62' text-anchor='middle' fill='white' font-weight='bold'>+</text></svg>" />
+    <title>عيادة الدكتورة 3D — Doctor's Clinic</title>
+    <meta name="description" content="لعبة عيادة ثلاثية الأبعاد: طبيبة تفحص المرضى بالأجهزة الطبية وتكتب الوصفة. دارجة جزائرية، عربية، إنجليزية، فرنسية." />
+  </head>
+  <body>
+    <div id="scene"></div>
+
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">✚</div>
+        <div>
+          <h1 id="ui-title">عيادة الدكتورة</h1>
+          <p id="ui-subtitle">لعبة طبيبة ثلاثية الأبعاد</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <select id="lang-select" aria-label="Language / اللغة">
+          <option value="dz">دارجة جزائرية</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+        <button id="btn-call" class="btn primary">🔔 <span data-i18n="btn_call_next">استدعِ التالي</span></button>
+        <button id="btn-help" class="btn">❓ <span data-i18n="btn_help">مساعدة</span></button>
+        <button id="btn-sound" class="btn icon" aria-label="Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- الإحصائيات -->
+    <div class="stats">
+      <div class="stat"><span class="stat-label" data-i18n="day">النهار</span><strong id="stat-day">1</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="money">الدراهم</span><strong id="stat-money">0</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="score">النقاط</span><strong id="stat-score">0</strong></div>
+      <div class="stat"><span class="stat-label" data-i18n="served">خدمّنا</span><strong id="stat-served">0</strong></div>
+    </div>
+
+    <!-- الهدف الحالي -->
+    <div class="objective panel">
+      <span class="objective-dot"></span>
+      <p id="objective-text"></p>
+    </div>
+
+    <!-- قائمة الانتظار + المريض الحالي -->
+    <aside class="queue panel">
+      <h2 data-i18n="queue_title">قائمة الانتظار</h2>
+      <ul id="queue-list"></ul>
+      <p id="queue-empty" class="muted"></p>
+      <div id="current-wrap" hidden>
+        <h3 id="current-title"></h3>
+        <div id="diag-chips" class="chips"></div>
+      </div>
+    </aside>
+
+    <!-- الجهاز الممسوك -->
+    <div class="held panel">
+      <span id="held-icon">✋</span>
+      <span id="held-text"></span>
+      <button id="btn-putback" class="btn small" hidden data-i18n="btn_putback">رجّع الجهاز</button>
+    </div>
+
+    <!-- موجّه التفاعل -->
+    <div id="prompt" hidden>
+      <kbd>E</kbd><span id="prompt-text"></span>
+    </div>
+
+    <!-- تقدم الفحص -->
+    <div id="exam-progress" hidden>
+      <p id="exam-label"></p>
+      <div class="bar"><div id="exam-bar"></div></div>
+    </div>
+
+    <!-- حوار -->
+    <div id="dialogue" class="panel" hidden>
+      <div class="dlg-head">
+        <strong id="dlg-speaker"></strong>
+        <button id="dlg-close" class="btn small" data-i18n="btn_close">سكّر</button>
+      </div>
+      <p id="dlg-text"></p>
+    </div>
+
+    <!-- نتيجة فحص -->
+    <div id="finding-card" class="panel" hidden>
+      <h3 id="finding-title"></h3>
+      <p id="finding-text"></p>
+      <button id="finding-close" class="btn primary small" data-i18n="btn_close">سكّر</button>
+    </div>
+
+    <div id="toast" hidden></div>
+    <p id="controls-hint" class="controls-hint"></p>
+
+    <!-- تحكم اللمس -->
+    <div id="touch-controls" hidden>
+      <div id="joystick"><div id="joystick-knob"></div></div>
+      <button id="btn-touch-interact">E</button>
+    </div>
+
+    <!-- نافذة الترحيب -->
+    <div id="welcome-modal" class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-icon">🩺</div>
+        <h2 id="welcome-title"></h2>
+        <p id="welcome-body"></p>
+        <button id="btn-start" class="btn primary big" data-i18n="btn_start">ابدأ النهار</button>
+      </div>
+    </div>
+
+    <!-- نافذة المساعدة -->
+    <div id="help-modal" class="modal-backdrop" hidden>
+      <div class="modal">
+        <h2 data-i18n="help_title">كيف تلعب؟</h2>
+        <p id="help-text" class="preline"></p>
+        <button id="help-close" class="btn primary" data-i18n="btn_close">سكّر</button>
+      </div>
+    </div>
+
+    <!-- نافذة الوصفة -->
+    <div id="rx-modal" class="modal-backdrop" hidden>
+      <div class="modal rx">
+        <div class="rx-head">
+          <div class="rx-cross">✚</div>
+          <div>
+            <h2 data-i18n="prescription_title">وصفة طبية</h2>
+            <p id="rx-patient-line" class="muted"></p>
+          </div>
+          <button id="rx-close" class="btn small" data-i18n="btn_close">سكّر</button>
+        </div>
+        <div id="rx-form">
+          <h4 data-i18n="rx_complaint">الشكوى</h4>
+          <p id="rx-complaint" class="rx-complaint"></p>
+          <h4 data-i18n="rx_findings">نتائج الفحص</h4>
+          <ul id="rx-findings" class="rx-findings"></ul>
+          <h4 data-i18n="rx_diagnosis">التشخيص</h4>
+          <select id="rx-diagnosis"></select>
+          <h4 data-i18n="rx_medicines">الأدوية</h4>
+          <div id="rx-meds" class="rx-meds"></div>
+          <div class="rx-row">
+            <div>
+              <h4 data-i18n="rx_dose">الجرعة</h4>
+              <select id="rx-dose">
+                <option value="1-0-1">1 - 0 - 1</option>
+                <option value="1-1-1">1 - 1 - 1</option>
+                <option value="1-0-0">1 - 0 - 0</option>
+                <option value="0-0-1">0 - 0 - 1</option>
+                <option value="2-2-2">2 - 2 - 2</option>
+              </select>
+            </div>
+            <div>
+              <h4 data-i18n="rx_duration">المدة</h4>
+              <select id="rx-duration">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="7">7</option>
+                <option value="10">10</option>
+              </select>
+              <span id="rx-days-suffix" class="muted"></span>
+            </div>
+          </div>
+          <button id="rx-sign" class="btn primary big">✍️ <span data-i18n="rx_sign">وقّع واعطِ الوصفة</span></button>
+        </div>
+        <div id="rx-result" hidden>
+          <h3 data-i18n="rx_result_title">نتيجة الفحص</h3>
+          <div id="rx-stars" class="stars"></div>
+          <p id="rx-earned-line"></p>
+          <h4 data-i18n="rx_correct_answer">الجواب الصحيح</h4>
+          <p id="rx-correct-answer" class="rx-complaint"></p>
+          <ul id="rx-feedback" class="rx-findings"></ul>
+          <button id="rx-finish" class="btn primary big" data-i18n="btn_close">سكّر</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ملخص النهار -->
+    <div id="day-modal" class="modal-backdrop" hidden>
+      <div class="modal">
+        <div class="modal-icon">🌙</div>
+        <h2 data-i18n="day_summary_title">نهاية النهار</h2>
+        <div class="summary-lines">
+          <p><span data-i18n="summary_patients">المرضى المعالجين</span>: <strong id="sum-patients">0</strong></p>
+          <p><span data-i18n="summary_money">الدراهم المربوحة</span>: <strong id="sum-money">0</strong></p>
+          <p><span data-i18n="summary_score">النقاط</span>: <strong id="sum-score">0</strong></p>
+        </div>
+        <button id="day-continue" class="btn primary big" data-i18n="summary_continue">ابدأ نهار جديد</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
