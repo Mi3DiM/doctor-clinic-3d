@@ -5,3 +5,6 @@ dist/
 *.apk
 .clinic*.png
 .window_dump.xml
+
+.vercel
+.env*
