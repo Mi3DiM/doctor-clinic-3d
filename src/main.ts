@@ -330,7 +330,6 @@ function refreshStatic() {
   els.helpText.textContent = IS_TOUCH ? t('help_body_touch') : t('help_body');
   els.welcomeTitle.textContent = t('welcome_title');
   els.welcomeBody.textContent = t('welcome_body');
-  els.controlsHint.textContent = t('controls_hint');
   els.rxDaysSuffix.textContent = t('rx_days_suffix');
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.getAttribute('data-i18n') as DictKey);
@@ -915,10 +914,10 @@ function animate() {
     const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
     const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
     const move = new THREE.Vector3();
-    if (keys.has('KeyW') || keys.has('ArrowUp')) move.add(fwd);
-    if (keys.has('KeyS') || keys.has('ArrowDown')) move.sub(fwd);
-    if (keys.has('KeyD') || keys.has('ArrowRight')) move.add(right);
-    if (keys.has('KeyA') || keys.has('ArrowLeft')) move.sub(right);
+    if (keys.has('ArrowUp')) move.add(fwd);
+    if (keys.has('ArrowDown')) move.sub(fwd);
+    if (keys.has('ArrowRight')) move.add(right);
+    if (keys.has('ArrowLeft')) move.sub(right);
     if (joy.active || Math.abs(joy.x) > 0.08 || Math.abs(joy.y) > 0.08) {
       move.addScaledVector(fwd, -joy.y);
       move.addScaledVector(right, joy.x);

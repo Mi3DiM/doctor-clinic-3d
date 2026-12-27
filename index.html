@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230e7c86'/><text x='50' y='74' font-size='64' text-anchor='middle' fill='%23e63946'>%E2%98%AA</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffffff'/><text x='50' y='74' font-size='64' text-anchor='middle' fill='%23e63946'>%E2%98%AA</text></svg>" />
     <title>عيادة الدكتورة 3D — Doctor's Clinic</title>
     <meta name="description" content="لعبة عيادة ثلاثية الأبعاد: طبيبة تفحص المرضى بالأجهزة الطبية وتكتب الوصفة. دارجة جزائرية، عربية، إنجليزية، فرنسية." />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -108,7 +108,13 @@
     </div>
 
     <div id="toast" hidden></div>
-    <p id="controls-hint" class="controls-hint"></p>
+    <div id="controls-hint" class="controls-hint">
+      <span class="keycap-group"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <span data-i18n="controls_move">تحرك</span></span>
+      <span class="keycap-group"><kbd>Shift</kbd> <span data-i18n="controls_run">جري</span></span>
+      <span class="keycap-group"><kbd>E</kbd> <span data-i18n="controls_interact">تفاعل</span></span>
+      <span class="keycap-group"><kbd>F</kbd> <span data-i18n="controls_putback">رجّع الجهاز</span></span>
+      <span class="keycap-group">🖱️ <span data-i18n="controls_camera">اسحب للكاميرا</span></span>
+    </div>
 
     <!-- تحكم اللمس -->
     <div id="touch-controls" hidden>
@@ -132,6 +138,13 @@
       <div class="modal">
         <h2 data-i18n="help_title">كيف تلعب؟</h2>
         <p id="help-text" class="preline"></p>
+        <div class="keycaps">
+          <span class="keycap-group"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <span data-i18n="controls_move">تحرك</span></span>
+          <span class="keycap-group"><kbd>Shift</kbd> <span data-i18n="controls_run">جري</span></span>
+          <span class="keycap-group"><kbd>E</kbd> <span data-i18n="controls_interact">تفاعل</span></span>
+          <span class="keycap-group"><kbd>F</kbd> <span data-i18n="controls_putback">رجّع الجهاز</span></span>
+          <span class="keycap-group">🖱️ <span data-i18n="controls_camera">اسحب للكاميرا</span></span>
+        </div>
         <button id="help-close" class="btn primary" data-i18n="btn_close">سكّر</button>
       </div>
     </div>

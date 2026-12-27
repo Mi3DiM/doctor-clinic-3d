@@ -1,4 +1,4 @@
-"""توليد أيقونات اللعبة (هلال أحمر على خلفية فيروزية) للويب وأندرويد.
+"""توليد أيقونات اللعبة (هلال أحمر داخل دائرة بيضاء) للويب وأندرويد.
 
 الاستعمال: python scripts/generate-icons.py
 يُنشئ:
@@ -10,8 +10,8 @@ import os
 
 from PIL import Image, ImageDraw
 
-BG = (14, 124, 134)        # teal
-CRESCENT = (230, 57, 70)   # red
+BG = (255, 255, 255)       # أبيض — الدائرة البيضاء المحيطة بالهلال
+CRESCENT = (230, 57, 70)   # هلال أحمر
 
 
 def star_points(cx, cy, r_out, r_in, rotation=-math.pi / 2):
