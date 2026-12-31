@@ -297,11 +297,7 @@ def main():
                                 side = -1.0 if logical.startswith("Left") else 1.0
                                 half = math.radians(deg * side) / 2.0
                                 corr = (0.0, 0.0, math.sin(half), math.cos(half))
-                                corrected_rest = qmul(corr, t_rest_world[ti])
-                                target_world = qmul(delta, corrected_rest)
-                                # تخفيف أرجحة الذراعين في المشي/الجري حتى لا ترجع اليدان خلف الظهر
-                                if aname.startswith(("Walking_", "Running_")):
-                                    target_world = slerp(corrected_rest, target_world, 0.55)
+                                target_world = qmul(delta, qmul(corr, t_rest_world[ti]))
                     else:
                         target_world = t_rest_world[ti]
                     p = t_parent.get(ti)
