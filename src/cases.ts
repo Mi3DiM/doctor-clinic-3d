@@ -52,10 +52,10 @@ export const CASES: CaseDef[] = [
     id: 'flu',
     neededDevices: ['thermo', 'stethoscope'],
     complaint: {
-      dz: 'راني سخون بزاف يا دكتورة، راسي يوجعني وجسمي كامل مكسر، وما رانيش قادر نتحرك.',
-      ar: 'أعاني من حرارة مرتفعة يا دكتورة، رأسي يؤلمني وجسمي متعب بالكامل.',
+      dz: 'راني سخون بزاف يا طبيب، راسي يوجعني وجسمي كامل مكسر، وما رانيش قادر نتحرك.',
+      ar: 'أعاني من حرارة مرتفعة يا طبيب، رأسي يؤلمني وجسمي متعب بالكامل.',
       en: 'I have a high fever, doctor. My head hurts and my whole body aches.',
-      fr: 'J’ai une forte fièvre, docteure. J’ai mal à la tête et tout le corps me fait souffrir.',
+      fr: 'J’ai une forte fièvre, docteur. J’ai mal à la tête et tout le corps me fait souffrir.',
     },
     findings: {
       thermo: {

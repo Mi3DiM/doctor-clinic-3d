@@ -7,6 +7,7 @@ import './style.css';
 import { CASES, DEVICES, DEVICE_COLORS, DIAGNOSES, LANGS, LANG_DIR, MEDS, PATIENT_NAMES, type CaseDef, type DeviceId, type Lang, type MedId } from './cases';
 import { DICT, type DictKey } from './i18n';
 import { makeHuman, SKIN_TONES, HAIR_COLORS, CLOTHES, type Human } from './characters';
+import { loadRiggedAssets, makeRiggedHuman } from './rigged';
 import { makeDeviceProp } from './devices';
 import { buildClinic, loadNormalizedGLB, resolveCollisions, type ClinicWorld, type SeatSpot } from './world';
 import { GameAudio } from './audio';
@@ -85,8 +86,18 @@ const world: ClinicWorld = buildClinic(scene);
 const audio = new GameAudio();
 const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
-// ── الطبيبة ──
-const doctor = makeHuman({ skin: 0xf2c79b, hair: 0x2b2118, hijab: 0x0e7c86, top: 0x219ebc, bottom: 0x126782, coat: true, female: true });
+// ── الطبيب: نموذج Mixamo واقعي (Adam بملابس فاتحة + سماعة صدر) ──
+let riggedReady = false;
+let doctor: Human;
+try {
+  riggedReady = await loadRiggedAssets();
+  if (!riggedReady) throw new Error('rigged assets unavailable');
+  doctor = makeRiggedHuman({ base: 'Adam', doctor: true });
+} catch (e) {
+  console.warn('[rigged] doctor rigged creation failed, procedural fallback', e);
+  riggedReady = false;
+  doctor = makeHuman({ skin: 0xf2c79b, hair: 0x2b2118, hijab: 0x0e7c86, top: 0x219ebc, bottom: 0x126782, coat: true, female: true });
+}
 doctor.group.position.set(5.3, 0, 3.1);
 doctor.group.rotation.y = Math.PI;
 scene.add(doctor.group);
@@ -220,24 +231,43 @@ function spawnPatient() {
   const freeIdx = world.waitingSeats.findIndex((_, i) => !usedSeats.has(i));
   if (freeIdx < 0) return;
   const seat: SeatSpot = world.waitingSeats[freeIdx];
-  const female = Math.random() < 0.5;
-  const human = makeHuman({
+  const makeProcedural = (): Human => makeHuman({
     skin: randomOf(SKIN_TONES),
     hair: randomOf(HAIR_COLORS),
-    hijab: female && Math.random() < 0.45 ? randomOf(CLOTHES) : null,
+    hijab: null,
     top: randomOf(CLOTHES),
     bottom: randomOf([0x33566e, 0x5a4a3a, 0x2d3142, 0x6b705c, 0x9a3412]),
-    female,
-    beard: !female && Math.random() < 0.35,
+    female: false,
+    beard: Math.random() < 0.35,
   });
+  let human: Human;
+  if (riggedReady) {
+    try {
+      const skinTints: [number, number, number][] = [[1, 1, 1], [0.94, 0.82, 0.74], [1.06, 0.96, 0.88], [0.86, 0.72, 0.64]];
+      human = makeRiggedHuman({
+        base: randomOf(['James', 'Adam'] as const),
+        skinTint: randomOf(skinTints),
+        topTint: randomOf(CLOTHES),
+        bottomTint: randomOf(CLOTHES),
+        scaleMul: 0.98 + Math.random() * 0.07,
+      });
+    } catch {
+      human = makeProcedural();
+    }
+  } else {
+    human = makeProcedural();
+  }
   human.group.position.set(seat.x, seat.y, seat.z);
   human.group.rotation.y = seat.rotY;
   scene.add(human.group);
   const bubble = numberBubble(nextQueueNum);
   bubble.position.set(0, 2.15, 0);
   human.group.add(bubble);
+  const MALE_NAMES = ['Amine', 'Sofiane', 'Karim', 'Walid', 'Omar', 'Ramy', 'Yacine', 'Bilal', 'Mohamed', 'Ali', 'Hamza', 'Anis', 'Idir', 'Yusuf', 'Redouane', 'Massinissa'];
+  const freeMaleNames = MALE_NAMES.filter((n) => !patients.some((x) => x.name === n));
+  const patientName = freeMaleNames.length ? randomOf(freeMaleNames) : randomOf(MALE_NAMES);
   const p: Patient = {
-    id: nextPatientId++, num: nextQueueNum++, name: nextName(), caseDef: nextCase(),
+    id: nextPatientId++, num: nextQueueNum++, name: patientName, caseDef: nextCase(),
     human, state: 'waiting', seatIdx: freeIdx, talked: false,
     examined: new Set(), findingsOrder: [], visitedAt: performance.now(),
     path: [], pathIdx: 0, bubble, moodSprite: null,
@@ -852,7 +882,7 @@ function updatePatient(p: Patient, tNow: number, dt: number) {
     return;
   }
   if (p.state === 'exam') {
-    p.human.setPose('sit', tNow);
+    p.human.setPose(dialoguePatient === p ? 'talk' : 'sit', tNow);
     return;
   }
   // entering / leaving: اتباع المسار
