@@ -286,11 +286,11 @@ def main():
                         logical = t_names[ti].split(":")[-1]
                         if logical in ("LeftArm", "LeftForeArm", "RightArm", "RightForeArm"):
                             if aname.startswith(("Walking_", "Running_")):
-                                deg = 75.0
+                                deg = 85.0
                             elif aname.startswith("Sit_"):
-                                deg = 55.0
+                                deg = 60.0
                             elif aname.startswith("Idle_"):
-                                deg = 35.0
+                                deg = 45.0
                             else:
                                 deg = 0.0
                             if deg:
@@ -301,7 +301,7 @@ def main():
                                 target_world = qmul(delta, corrected_rest)
                                 # تخفيف أرجحة الذراعين في المشي/الجري حتى لا ترجع اليدان خلف الظهر
                                 if aname.startswith(("Walking_", "Running_")):
-                                    target_world = slerp(corrected_rest, target_world, 0.55)
+                                    target_world = slerp(corrected_rest, target_world, 0.35)
                     else:
                         target_world = t_rest_world[ti]
                     p = t_parent.get(ti)

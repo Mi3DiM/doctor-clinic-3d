@@ -200,11 +200,7 @@ export function makeRiggedHuman(opts: RiggedOptions): Human {
     };
     recolor(topMeshes);
     recolor(bottomMeshes);
-    // إخفاء القناع/القبعة عن الطبيب (مظهر نظيف) — الأدوات يحملها من العيادة أثناء اللعب
-    root.traverse((o) => {
-      const nm = (o.name || '').toLowerCase();
-      if (nm.includes('mask') || nm.endsWith('_cap') || nm === 'cap') o.visible = false;
-    });
+    // لا نخفي القبعة/القناع: حذفهما يترك فجوة مجوفة في الرأس (شبكة القبعة تغطي قمة الجمجمة)
   }
 
   if (opts.hijab != null) {
@@ -288,10 +284,15 @@ export function makeRiggedHuman(opts: RiggedOptions): Human {
   }
   if (actions.idle) actions.idle.setEffectiveWeight(1);
 
+  const leftArm = findBone(root, 'LeftArm');
   const rightArm = findBone(root, 'RightArm');
   const rightFore = findBone(root, 'RightForeArm');
   const spine2 = spine2Bone;
   const head = headBone;
+  const _biasQ = new THREE.Quaternion();
+  const _tmpQ = new THREE.Quaternion();
+  const _tmpQ2 = new THREE.Quaternion();
+  const _xAxis = new THREE.Vector3(1, 0, 0);
   let lastT = 0;
   let lastPose = '';
 
@@ -322,6 +323,19 @@ export function makeRiggedHuman(opts: RiggedOptions): Human {
       lastPose = target;
     }
     mixer.update(dt);
+
+    // انحياز أمامي للذراعين: اليدان تبقيان بجانب الجسم للأمام قليلاً ولا ترجعان خلف الظهر
+    if (pose !== 'use') {
+      for (const arm of [leftArm, rightArm]) {
+        if (!arm || !arm.parent) continue;
+        arm.parent.getWorldQuaternion(_tmpQ2);
+        arm.getWorldQuaternion(_tmpQ);
+        _biasQ.setFromAxisAngle(_xAxis, -0.32);
+        _biasQ.multiply(_tmpQ);
+        _tmpQ2.invert().multiply(_biasQ);
+        arm.quaternion.copy(_tmpQ2);
+      }
+    }
 
     // طبقات إضافية فوق الحركات (سعال/كلام/فحص)
     const eul = new THREE.Euler();

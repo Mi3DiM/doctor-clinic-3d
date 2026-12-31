@@ -1,5 +1,5 @@
 // Service Worker: تخزين نسخة اللعبة للعمل دون اتصال بعد أول زيارة (PWA)
-const CACHE = 'clinic-doctor-v3';
+const CACHE = 'clinic-doctor-v4';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
