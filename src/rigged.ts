@@ -8,10 +8,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // @ts-ignore - لا توجد تعريفات نوع لهذا المسار في @types/three الحالية
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
-import { makeDeviceProp } from './devices';
 import type { Human } from './characters';
 
-export const RIGGED_BASES = ['James', 'Adam'] as const;
+export const RIGGED_BASES = ['Chad', 'Brian', 'Alex', 'Josh'] as const;
 export type RiggedBase = (typeof RIGGED_BASES)[number];
 
 const baseCache = new Map<string, THREE.Group>();
@@ -201,17 +200,11 @@ export function makeRiggedHuman(opts: RiggedOptions): Human {
     };
     recolor(topMeshes);
     recolor(bottomMeshes);
-    // سماعة طبية على الصدر
-    if (spine2Bone) {
-      const sth = makeDeviceProp('stethoscope');
-      sth.scale.setScalar(0.95);
-      const wp = new THREE.Vector3();
-      spine2Bone.getWorldPosition(wp);
-      sth.position.set(wp.x, wp.y + 0.03, wp.z + 0.19 * s);
-      sth.rotation.set(0.45, 0, 0.15);
-      group.add(sth);
-      spine2Bone.attach(sth);
-    }
+    // إخفاء القناع/القبعة عن الطبيب (مظهر نظيف) — الأدوات يحملها من العيادة أثناء اللعب
+    root.traverse((o) => {
+      const nm = (o.name || '').toLowerCase();
+      if (nm.includes('mask') || nm.endsWith('_cap') || nm === 'cap') o.visible = false;
+    });
   }
 
   if (opts.hijab != null) {

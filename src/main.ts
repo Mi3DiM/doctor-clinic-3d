@@ -92,7 +92,7 @@ let doctor: Human;
 try {
   riggedReady = await loadRiggedAssets();
   if (!riggedReady) throw new Error('rigged assets unavailable');
-  doctor = makeRiggedHuman({ base: 'Adam', doctor: true });
+  doctor = makeRiggedHuman({ base: 'Chad', doctor: true });
 } catch (e) {
   console.warn('[rigged] doctor rigged creation failed, procedural fallback', e);
   riggedReady = false;
@@ -245,7 +245,7 @@ function spawnPatient() {
     try {
       const skinTints: [number, number, number][] = [[1, 1, 1], [0.94, 0.82, 0.74], [1.06, 0.96, 0.88], [0.86, 0.72, 0.64]];
       human = makeRiggedHuman({
-        base: randomOf(['James', 'Adam'] as const),
+        base: randomOf(['Brian', 'Alex', 'Josh'] as const),
         skinTint: randomOf(skinTints),
         topTint: randomOf(CLOTHES),
         bottomTint: randomOf(CLOTHES),
