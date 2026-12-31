@@ -17,9 +17,9 @@ export interface HumanOptions {
 
 export interface Human {
   group: THREE.Group;
-  handR: THREE.Object3D;
-  head: THREE.Object3D;
-  setPose: (pose: 'idle' | 'walk' | 'sit' | 'use' | 'cough' | 'talk', t: number, intensity?: number) => void;
+  handR: THREE.Group;
+  head: THREE.Group;
+  setPose: (pose: 'idle' | 'walk' | 'sit' | 'use' | 'cough', t: number, intensity?: number) => void;
 }
 
 const mat = (c: number) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true });
@@ -189,14 +189,6 @@ export function makeHuman(o: HumanOptions): Human {
       legL.hip.rotation.x = legR.hip.rotation.x = legL.knee.rotation.x = legR.knee.rotation.x = 0;
       armL.shoulder.rotation.x = armR.shoulder.rotation.x = -0.6;
       armL.elbow.rotation.x = armR.elbow.rotation.x = -1.2;
-    } else if (pose === 'talk') {
-      // إيماء رأس أثناء الحوار مع وضعية قاعدية مسترخية
-      armL.shoulder.rotation.x = armR.shoulder.rotation.x = -0.3;
-      armL.elbow.rotation.x = armR.elbow.rotation.x = -0.8;
-      legL.hip.rotation.x = legR.hip.rotation.x = legL.knee.rotation.x = legR.knee.rotation.x = 0;
-      head.rotation.x = 0.14 + Math.sin(t * 2.3) * 0.07;
-      head.rotation.y = Math.sin(t * 1.6) * 0.12;
-      torso.position.y = 0.98;
     } else {
       // idle: تنفس خفيف وتمايل
       const b = Math.sin(t * 1.6) * 0.03;
@@ -209,7 +201,7 @@ export function makeHuman(o: HumanOptions): Human {
       torso.position.y = 0.98 + Math.sin(t * 1.6) * 0.008;
     }
     if (pose !== 'cough') torso.rotation.x = 0;
-    if (pose !== 'use' && pose !== 'cough' && pose !== 'talk') head.rotation.x = Math.sin(t * 0.7) * 0.05;
+    if (pose !== 'use' && pose !== 'cough') head.rotation.x = Math.sin(t * 0.7) * 0.05;
   };
   return { group: g, handR: armR.hand, head, setPose };
 }

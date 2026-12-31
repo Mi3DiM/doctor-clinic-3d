@@ -8,6 +8,3 @@ dist/
 
 .vercel
 .env*
-
-incoming-mixamo/
-__pycache__/
